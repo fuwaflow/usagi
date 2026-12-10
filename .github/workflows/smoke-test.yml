@@ -1,0 +1,47 @@
+name: image-smoke-test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    name: Smoke (${{ matrix.image }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ghcr.io/fuwaflow/usagi:latest
+            runner: ubuntu-latest
+            arch: amd64
+          - image: ghcr.io/fuwaflow/usagi-asahi:latest
+            runner: ubuntu-24.04-arm
+            arch: arm64
+    env:
+      IMAGE: ${{ matrix.image }}
+    steps:
+      - name: Pull image
+        run: docker pull "$IMAGE"
+
+      - name: Architecture must match the target
+        run: |
+          actual="$(docker image inspect --format '{{.Architecture}}' "$IMAGE")"
+          echo "image=$IMAGE arch=$actual expected=${{ matrix.arch }}"
+          test "$actual" = "${{ matrix.arch }}"
+
+      - name: os-release must be Fedora 45
+        run: |
+          docker run --rm --entrypoint /bin/bash "$IMAGE" -c 'grep -E "^(NAME|PRETTY_NAME|VERSION|VERSION_ID|ID|ID_LIKE)=" /usr/lib/os-release'
+          docker run --rm --entrypoint /bin/bash "$IMAGE" -c 'grep -Eq "^VERSION_ID=\"?45\"?$" /usr/lib/os-release'
+
+      - name: Kernel and initramfs must be present
+        run: |
+          docker run --rm --entrypoint /bin/bash "$IMAGE" -c 'find /usr/lib/modules /lib/modules \( -name "vmlinuz*" -o -name "initramfs*.img" \) 2>/dev/null | head -20'
+          docker run --rm --entrypoint /bin/bash "$IMAGE" -c 'find /usr/lib/modules /lib/modules -name "vmlinuz*" 2>/dev/null | grep -q .'
+
+      - name: bootc container lint
+        run: docker run --rm --entrypoint /usr/bin/bootc "$IMAGE" container lint
+
+      - name: ostree commit (informational)
+        run: |
+          docker run --rm --entrypoint /bin/bash "$IMAGE" -c 'ls /ostree/repo/refs/heads 2>/dev/null; ostree --repo=/ostree/repo log --max=1 2>/dev/null | head -8' || true
