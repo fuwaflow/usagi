@@ -32,7 +32,7 @@ jobs:
             -v "$PWD/config.toml:/config.toml:ro" \
             quay.io/centos-bootc/bootc-image-builder:latest \
             --type qcow2 --config /config.toml \
-            --ostree-container-image "docker://$IMAGE"
+            "docker://$IMAGE"
           ls -lh output/
           test -n "$(ls -A output/*.qcow2 2>/dev/null)"
 
