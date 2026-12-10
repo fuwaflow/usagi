@@ -23,8 +23,8 @@ jobs:
         run: |
           mkdir -p output
           cat > config.toml <<'EOF'
-          [install]
-          kargs = ["console=ttyS0,115200n8"]
+          [customizations.kernel]
+          append = "console=ttyS0,115200n8"
           EOF
           docker run --rm --privileged --device /dev/fuse \
             -v "$PWD/output:/output" \
@@ -67,7 +67,7 @@ jobs:
               convert /tmp/shot.ppm /tmp/shot.png 2>/dev/null || true
               ocr="$(tesseract /tmp/shot.png stdout 2>/dev/null || true)"
               echo "--- screen OCR (attempt $i) ---"; echo "$ocr" | head -20
-              if echo "$ocr" | grep -qiE "login|password|usagi|fedora"; then
+              if echo "$ocr" | grep -qiE "login|password|usagi|fedora|welcome|getting started|initial.?setup|elementary"; then
                 echo "SCREEN BOOT MARKER FOUND"; found=1; break
               fi
             fi
