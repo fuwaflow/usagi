@@ -13,6 +13,7 @@ thanks to https://github.com/garaevdi/prosto/
 - wingpanel and the dock take a few seconds to show up, still an issue as of 10 July 2026
 
 ## recent changes
+- bumped the base image to Fedora 45 (from 44) as of 10 December 2026
 - added `io.elementary.initial-setup` (new user setup wizard) as of 10 July 2026 — packaged and merged into garaevdi's pantheon-rpm copr
 
 ## Installation
@@ -39,7 +40,14 @@ To rebase an existing atomic Fedora installation to the latest build:
   systemctl reboot
   ```
 
-The `latest` tag will automatically point to the latest build. That build will still always use the Fedora version specified in `recipe.yml`, so you won't get accidentally updated to the next major version.
+The `latest` tag automatically points to the latest build, which always uses the Fedora version specified in `recipe.yml`.
+
+> [!NOTE]
+> **Fedora 45:** as of 10 December 2026, `latest` tracks Fedora 45 (previously 44). Installations following `latest` will move to Fedora 45 on their next upgrade, crossing a major Fedora version in the process — no extra rebase step is needed if you already track `latest`, but please be aware of the jump. To stay on Fedora 44 instead, rebase to the `latest-44` tag (for Asahi, use `ghcr.io/fuwaflow/usagi-asahi:latest-44`):
+>
+> ```
+> rpm-ostree rebase ostree-image-signed:docker://ghcr.io/fuwaflow/usagi:latest-44
+> ```
 
 ## ISO
 
